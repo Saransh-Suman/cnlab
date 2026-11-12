@@ -1,0 +1,60 @@
+
+import java.util.Scanner;
+
+public class bucket {
+
+    public static void main(String args[]) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int bucket = 0, n, bsize, op_rate;
+
+        System.out.println("Enter the number of packets:");
+        n = sc.nextInt();
+
+        System.out.println("Enter the output rate of the bucket:");
+        op_rate = sc.nextInt();
+
+        System.out.println("Enter the bucket size:");
+        bsize = sc.nextInt();
+
+        int pkt[] = new int[n];
+
+        System.out.println("Enter the arriving packets (size):");
+
+        for (int i = 0; i < n; i++)
+            pkt[i] = sc.nextInt();
+
+        System.out.println("\nSec\tPkt\tBucket\tAccept\tReject\tSent");
+
+        int i;
+
+        for (i = 0; i < n; i++) {
+
+            int accepted = Math.min(pkt[i], bsize - bucket);
+            int rejected = pkt[i] - accepted;
+
+            bucket += accepted;
+
+            int sent = Math.min(bucket, op_rate);
+
+            System.out.println((i + 1) + "\t" + pkt[i] + "\t" +
+                bucket + "\t" + accepted + "\t" +
+                rejected + "\t" + sent);
+
+            bucket = Math.max(0, bucket - op_rate);
+        }
+
+        while (bucket > 0) {
+
+            int sent = Math.min(bucket, op_rate);
+
+            System.out.println((++i + 1) + "\t0\t" +
+                bucket + "\t0\t0\t" + sent);
+
+            bucket = Math.max(0, bucket - op_rate);
+        }
+
+        sc.close();
+    }
+}
