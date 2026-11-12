@@ -1,0 +1,88 @@
+
+import java.util.Scanner;
+
+public class bellmanford {
+
+    static final int MAX_VALUE = 999;
+
+    int n;
+    int[] distance;
+
+    bellmanford(int n) {
+        this.n = n;
+        distance = new int[n + 1];
+    }
+
+    void BellmanfordpEvaluation(int source, int[][] graph) {
+
+        for (int i = 1; i <= n; i++)
+            distance[i] = MAX_VALUE;
+
+        distance[source] = 0;
+
+        // Relax edges V-1 times
+        for (int i = 1; i < n; i++) {
+            for (int u = 1; u <= n; u++) {
+                for (int v = 1; v <= n; v++) {
+
+                    if (graph[u][v] != MAX_VALUE &&
+                        distance[u] != MAX_VALUE &&
+                        distance[v] > distance[u] + graph[u][v]) {
+
+                        distance[v] = distance[u] + graph[u][v];
+                    }
+                }
+            }
+        }
+
+        // Negative cycle detection
+        for (int u = 1; u <= n; u++) {
+            for (int v = 1; v <= n; v++) {
+
+                if (graph[u][v] != MAX_VALUE &&
+                    distance[u] != MAX_VALUE &&
+                    distance[v] > distance[u] + graph[u][v]) {
+
+                    System.out.println("Negative edge cycle detected!");
+                    return;
+                }
+            }
+        }
+
+        // Print routing table
+        System.out.println("\nRouting Table for Router " + source);
+        System.out.println("Destination\tDistance");
+
+        for (int i = 1; i <= n; i++)
+            System.out.println(i + "\t\t" + distance[i]);
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter number of vertices:");
+        int n = sc.nextInt();
+
+        int[][] graph = new int[n + 1][n + 1];
+
+        System.out.println("Enter adjacency matrix:");
+
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= n; j++) {
+
+                int weight = sc.nextInt();
+
+                graph[i][j] = (i == j) ? 0 :
+                              (weight == 0) ? MAX_VALUE : weight;
+            }
+        }
+
+        for (int i = 1; i <= n; i++) {
+            bellmanford bf = new bellmanford(n);
+            bf.BellmanfordpEvaluation(i, graph);
+        }
+
+        sc.close();
+    }
+}
