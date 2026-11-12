@@ -1,0 +1,57 @@
+
+import java.util.Scanner;
+
+public class CRC {
+
+    static String generator = "10001000000100001";
+
+    static String divide(String data) {
+
+        char[] bits = data.toCharArray();
+        int g = generator.length();
+
+        for (int i = 0; i <= bits.length - g; i++) {
+
+            if (bits[i] == '1') {
+                for (int j = 0; j < g; j++) {
+                    bits[i + j] =
+                        (bits[i + j] == generator.charAt(j)) ? '0' : '1';
+                }
+            }
+        }
+
+        return new String(bits, bits.length - g + 1, g - 1);
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter dataword:");
+        String data = sc.nextLine();
+
+        StringBuilder temp = new StringBuilder(data);
+
+        for (int i = 1; i < generator.length(); i++)
+            temp.append('0');
+
+        String crc = divide(temp.toString());
+
+        String frame = data + crc;
+
+        System.out.println("CRC: " + crc);
+        System.out.println("Transmitted frame: " + frame);
+
+        System.out.println("Enter received frame:");
+        String received = sc.nextLine();
+
+        String rem = divide(received);
+
+        if (rem.equals("0".repeat(generator.length() - 1)))
+            System.out.println("Correct bits received");
+        else
+            System.out.println("Error detected in received frame");
+
+        sc.close();
+    }
+}
